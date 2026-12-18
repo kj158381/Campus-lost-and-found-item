@@ -27,15 +27,27 @@ def _sqlite_pragmas(dbapi_conn, _):
 
 def create_app():
     app = Flask(__name__)
+
+    database_url = os.environ.get(
+        "DATABASE_URL",
+        f"sqlite:///{Config.DATABASE}"
+    )
+
+    if database_url.startswith("postgres://"):
+        database_url = database_url.replace(
+            "postgres://", "postgresql://", 1
+        )
+
     app.config.update(
         SECRET_KEY=Config.SECRET_KEY,
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         PERMANENT_SESSION_LIFETIME=Config.PERMANENT_SESSION_LIFETIME,
         MAX_CONTENT_LENGTH=Config.MAX_CONTENT_LENGTH,
-        SQLALCHEMY_DATABASE_URI=f"sqlite:///{Config.DATABASE}",
+        SQLALCHEMY_DATABASE_URI=database_url,
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
     )
+
     os.makedirs(os.path.dirname(Config.DATABASE), exist_ok=True)
     os.makedirs(Config.UPLOAD_FOLDER, exist_ok=True)
     db.init_app(app)
