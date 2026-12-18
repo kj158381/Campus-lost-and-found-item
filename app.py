@@ -27,7 +27,6 @@ def _sqlite_pragmas(dbapi_conn, _):
 
 def create_app():
     app = Flask(__name__)
-
     database_url = os.environ.get(
         "DATABASE_URL",
         f"sqlite:///{Config.DATABASE}"
@@ -36,11 +35,11 @@ def create_app():
     if database_url.startswith("postgres://"):
         database_url = database_url.replace(
             "postgres://", "postgresql+psycopg2://", 1
-    )
+        )
     elif database_url.startswith("postgresql://"):
         database_url = database_url.replace(
             "postgresql://", "postgresql+psycopg2://", 1
-    )
+        )
 
     app.config.update(
         SECRET_KEY=Config.SECRET_KEY,
