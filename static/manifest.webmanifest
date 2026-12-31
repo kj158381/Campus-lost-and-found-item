@@ -1,0 +1,13 @@
+{
+  "name": "Campus Lost & Found",
+  "short_name": "Campus L&F",
+  "description": "Find, report and return lost belongings on campus.",
+  "start_url": "/login",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#6547e8",
+  "icons": [
+    { "src": "/static/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

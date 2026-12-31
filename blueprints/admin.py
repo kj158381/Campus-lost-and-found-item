@@ -2,7 +2,7 @@ from datetime import date, timedelta
 from flask import Blueprint, render_template, request, redirect, flash, g, abort, url_for
 from sqlalchemy import func
 from config import CATEGORIES
-from database.models import db, User, Item, Claim, MatchRecord, Message
+from database.models import db, User, Item, Claim, MatchRecord, Message, AdminAuditLog
 from utils.helpers import admin_required, delete_image
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -55,7 +55,10 @@ def set_role(uid):
     if u.id == g.user.id:
         flash("You can't change your own role.", "error")
     elif role in ("student", "staff", "admin"):
-        u.role = role; db.session.commit(); flash(f"{u.name} is now {role}.", "success")
+        old_role = u.role
+        u.role = role
+        db.session.add(AdminAuditLog(admin_id=g.user.id, action="role_changed", target_type="user", target_id=str(u.id), details=f"{old_role} -> {role}"))
+        db.session.commit(); flash(f"{u.name} is now {role}.", "success")
     return redirect(url_for("admin.users"))
 
 
@@ -66,7 +69,9 @@ def toggle_user(uid):
     if u.id == g.user.id:
         flash("You can't deactivate yourself.", "error")
     else:
-        u.is_active_user = not u.is_active_user; db.session.commit()
+        u.is_active_user = not u.is_active_user
+        db.session.add(AdminAuditLog(admin_id=g.user.id, action="user_status_changed", target_type="user", target_id=str(u.id), details="reactivated" if u.is_active_user else "deactivated"))
+        db.session.commit()
         flash(f"{u.name} {'reactivated' if u.is_active_user else 'deactivated'}.", "success")
     return redirect(url_for("admin.users"))
 

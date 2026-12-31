@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import item_card with context %}
+{% block title %}Saved items — Campus Lost & Found{% endblock %}
+{% block page_title %}Saved items{% endblock %}
+{% block page_sub %}<p class="page-kicker">YOUR PERSONAL WATCHLIST</p>{% endblock %}
+{% block content %}
+<div class="feature-hero">
+  <div><span class="section-eyebrow">KEEP TRACK</span><h2>Your saved discoveries</h2><p>Keep useful listings close while you follow up or wait for an update.</p></div>
+  <div class="feature-hero-icon"><span class="msymbol">bookmark</span></div>
+</div>
+{% if items %}
+<div class="item-grid">{% for it in items %}{{ item_card(it) }}{% endfor %}</div>
+{% else %}
+<div class="empty-state"><span class="msymbol">bookmark_border</span><h3>Your watchlist is empty</h3><p>Open any item and select “Save this item” to keep it here.</p><a class="btn btn-primary" href="{{ url_for('items.browse') }}">Browse reports</a></div>
+{% endif %}
+{% endblock %}

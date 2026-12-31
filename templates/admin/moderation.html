@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Moderation queue — Campus Lost & Found{% endblock %}
+{% block page_title %}Moderation queue{% endblock %}
+{% block page_sub %}<p class="page-kicker">{{ flags|length }} open listing reports</p>{% endblock %}
+{% block content %}
+<div class="card" style="padding:0"><div class="table-wrap"><table class="tbl"><thead><tr><th>Listing</th><th>Reported by</th><th>Reason</th><th>Details</th><th>Received</th><th>Action</th></tr></thead><tbody>
+{% for f in flags %}<tr>
+<td><a href="{{ url_for('items.detail', item_id=f.item_id) }}" class="t-primary">{{ f.item.title }}</a></td>
+<td>{{ f.reporter.name }}</td><td><span class="badge tint-amber">{{ f.reason|capitalize }}</span></td>
+<td class="t-2">{{ f.details or '—' }}</td><td>{{ f.created_at.strftime('%d %b %Y') }}</td>
+<td><div class="flex gap-2"><form method="post" action="{{ url_for('community.decide_flag', flag_id=f.id, decision='reviewed') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"/><button class="btn btn-primary btn-sm">Reviewed</button></form><form method="post" action="{{ url_for('community.decide_flag', flag_id=f.id, decision='dismissed') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"/><button class="btn btn-outline btn-sm">Dismiss</button></form></div></td>
+</tr>{% else %}<tr><td colspan="6" class="t-3" style="text-align:center;padding:2rem">No reports waiting for moderation.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

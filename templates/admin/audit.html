@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Admin audit log — Campus Lost & Found{% endblock %}
+{% block page_title %}Admin audit log{% endblock %}
+{% block page_sub %}<p class="page-kicker">RECENT ADMINISTRATIVE ACTIONS</p>{% endblock %}
+{% block content %}
+<div class="card" style="padding:0"><div class="table-wrap"><table class="tbl"><thead><tr><th>When</th><th>Administrator</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody>
+{% for log in logs %}<tr><td>{{ log.created_at.strftime('%d %b %Y · %H:%M') }}</td><td>{{ log.admin.name }}</td><td><span class="badge tint-violet">{{ log.action }}</span></td><td>{{ log.target_type }} #{{ log.target_id }}</td><td class="t-2">{{ log.details or '—' }}</td></tr>
+{% else %}<tr><td colspan="5" class="t-3" style="text-align:center;padding:2rem">No administrative activity recorded yet.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

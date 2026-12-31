@@ -41,6 +41,14 @@ The login page also has one-click **Student / Admin demo buttons**. Demo login a
 - **Dashboard**: live stats, recovery rate, your top matches, category breakdown, recent reports
 - **Admin panel**: Chart.js analytics (14-day trend, categories, hotspot locations), manage users/roles, all reports, all claims
 - **Dark mode**, fully **mobile responsive** (slide-in sidebar)
+- **Saved items** watchlist for students
+- **Campus hotspots** explorer based on reported locations
+- **Student verification requests** with manual admin review
+- **Listing moderation** with report reasons and review actions
+- **Community rewards** with a points ledger and milestone badges after completed handovers
+- **Admin audit log** for role, account status, moderation and verification decisions
+- **PWA support** with an install manifest, root-scoped service worker and offline fallback
+- **Database health endpoint** at /healthz and automated smoke tests in GitHub Actions
 - **Security**: hashed passwords, CSRF protection on every POST, safe redirects, validated image uploads (Pillow), role-based access, security headers
 
 ## 📁 Structure
@@ -88,10 +96,7 @@ For a custom domain, set `APP_BASE_URL` in the Render environment to the public 
 handover links point to the correct address. The `192.168.1.1` address is private to your local
 network and is not the public deployment URL.
 
-**Free-tier limitation:** Render's free service has no persistent disk. SQLite data and uploaded
-images are stored on its temporary filesystem and may be erased after a restart or redeploy. Use
-this setup for demos/testing only, not for important lost-item records. Keep `SECRET_KEY` private
-and do not enable `DEMO_MODE` on a public deployment.
+**Persistence note:** Render's free web service has no persistent disk. If `DATABASE_URL` points to an external managed PostgreSQL database, relational records live there; if it is unset, the app falls back to SQLite on the temporary service filesystem and records can be lost on restart or redeploy. If Cloudinary is not configured, uploaded images are also stored on the temporary filesystem. Use persistent external storage for real campus operations. Keep `SECRET_KEY` private and leave `DEMO_MODE=0` on public deployments.
 
 ## 🧠 How the flow works
 

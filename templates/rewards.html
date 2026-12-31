@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Community rewards — Campus Lost & Found{% endblock %}
+{% block page_title %}Community rewards{% endblock %}
+{% block page_sub %}<p class="page-kicker">RECOGNISING CAMPUS HELPERS</p>{% endblock %}
+{% block content %}
+<div class="feature-hero">
+  <div><span class="section-eyebrow">YOUR CONTRIBUTION</span><h2>{{ badge }}</h2><p>Every successful handover helps make campus life better. Keep contributing to unlock the next milestone.</p></div>
+  <div class="feature-hero-stat"><strong>{{ points }}</strong><span>community points</span></div>
+</div>
+<div class="card mt-5">
+  <div class="flex items-center justify-between gap-3 flex-wrap"><div><span class="section-eyebrow">NEXT MILESTONE</span><h3 class="card-title mt-1">{{ next_goal }} points</h3></div><span class="badge tint-violet">{{ progress }}% complete</span></div>
+  <div class="area-track mt-4"><i style="width:{{ progress }}%"></i></div>
+  <p class="t-3" style="font-size:.78rem;margin:.7rem 0 0">{{ [next_goal - points, 0]|max }} more points to reach the next badge.</p>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-5">
+  <section class="card"><h3 class="card-title mb-3">How to earn points</h3>
+    <div class="flex items-center justify-between py-3" style="border-bottom:1px solid var(--border)"><span class="t-2">Help return a found item</span><b class="t-primary">+25</b></div>
+    <div class="flex items-center justify-between py-3"><span class="t-2">Successfully recover your item</span><b class="t-primary">+15</b></div>
+  </section>
+  <section class="card"><h3 class="card-title mb-3">Your activity</h3>
+    {% for entry in entries %}<div class="flex items-center justify-between gap-3 py-3" style="border-bottom:1px solid var(--border)"><div><b style="font-size:.85rem">{{ entry.reason }}</b><div class="t-3" style="font-size:.72rem">{{ entry.created_at.strftime('%d %b %Y') }}</div></div><strong class="t-primary">+{{ entry.points }}</strong></div>
+    {% else %}<div class="empty-state" style="padding:1.5rem 0"><span class="msymbol">military_tech</span><p>Points appear here after a successful handover.</p></div>{% endfor %}
+  </section>
+</div>
+{% if leaders %}<section class="card mt-5"><h3 class="card-title mb-3">Community leaders</h3>
+{% for name, score in leaders %}<div class="flex items-center justify-between py-2" style="border-bottom:1px solid var(--border)"><span class="t-2">{{ name.split(' ')[0] }} {{ name.split(' ')[-1][:1] }}.</span><b>{{ score }} pts</b></div>{% endfor %}
+</section>{% endif %}
+{% endblock %}

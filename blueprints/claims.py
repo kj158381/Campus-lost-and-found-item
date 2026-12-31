@@ -1,6 +1,7 @@
 from datetime import datetime
 from flask import (Blueprint, render_template, request, redirect, url_for, flash, g, abort, Response)
 from database.models import db, Item, Claim, Message
+from services.community import award_points
 from services.notifications import notify
 from services.qr_service import qr_png_bytes, verify_url
 from utils.helpers import login_required
@@ -141,6 +142,8 @@ def complete(token):
         c.status = "completed"; c.resolved_at = datetime.utcnow(); c.item.status = "returned"
         notify(c.claimant_id, "Item handed over", f"“{c.item.title}” was marked as returned to you.", "", "success")
         notify(c.item.user_id, "Hand-over confirmed", f"“{c.item.title}” is marked as returned. Thank you!", "", "success")
+        award_points(c.item.user_id, 25, "Helped return an item", f"claim:{c.id}:finder")
+        award_points(c.claimant_id, 15, "Successfully recovered an item", f"claim:{c.id}:owner")
         db.session.commit()
         flash("Hand-over confirmed. Item marked as returned.", "success")
     return redirect(url_for("claims.verify", token=token))

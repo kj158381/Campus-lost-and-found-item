@@ -2,7 +2,7 @@ from datetime import date, datetime
 from flask import Blueprint, render_template, request, redirect, url_for, flash, g, abort
 from sqlalchemy import or_
 from config import Config, CATEGORIES, LOCATIONS
-from database.models import db, Item, Claim
+from database.models import db, Item, Claim, SavedItem
 from services.matching import find_matches, match_label
 from utils.helpers import login_required, save_image, delete_image, safe_next
 
@@ -98,8 +98,9 @@ def detail(item_id):
             claims = item.claims.order_by(Claim.created_at.desc()).all()
         else:
             my_claim = item.claims.filter_by(claimant_id=g.user.id).order_by(Claim.created_at.desc()).first()
+    is_saved = SavedItem.query.filter_by(user_id=g.user.id, item_id=item.id).first() is not None
     return render_template("items/detail.html", item=item, is_owner=is_owner, matches=matches,
-                           claims=claims, my_claim=my_claim)
+                           claims=claims, my_claim=my_claim, is_saved=is_saved)
 
 
 @bp.route("/items/<int:item_id>/edit", methods=["GET", "POST"])

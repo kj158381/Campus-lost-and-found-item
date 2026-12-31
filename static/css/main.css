@@ -523,3 +523,26 @@ html.dark .browse-total,html.dark .workspace-count{border-color:#555071;color:#C
 .flash.success{border-color:#12AFA5;color:#109E95}
 .pulse-dot{background:#12AFA5}
 :focus-visible{outline:2px solid #6547E8;outline-offset:3px}
+
+
+/* Community workspace extensions */
+.feature-hero{display:flex;align-items:center;justify-content:space-between;gap:2rem;padding:2rem 2.2rem;border:1px solid var(--border);border-radius:1.5rem;background:linear-gradient(120deg,var(--surface),color-mix(in srgb,#6547E8 8%,var(--surface)));box-shadow:var(--shadow-sm)}
+.feature-hero h2{font:800 clamp(1.35rem,2.5vw,2rem) 'Plus Jakarta Sans',sans-serif;letter-spacing:-.04em;margin:.35rem 0}
+.feature-hero p{max-width:560px;color:var(--text-2);font-size:.88rem;margin:0}
+.feature-hero-icon{width:76px;height:76px;border-radius:24px;display:grid;place-items:center;background:rgba(101,71,232,.12);color:#6547E8;flex-shrink:0}
+.feature-hero-icon .msymbol{font-size:38px}
+.feature-hero-stat{min-width:130px;text-align:center;padding:1rem;border:1px solid var(--border);border-radius:1.1rem;background:var(--surface);box-shadow:var(--shadow-sm)}
+.feature-hero-stat strong{display:block;font:800 2rem 'Plus Jakarta Sans',sans-serif;color:var(--primary)}
+.feature-hero-stat span{font-size:.72rem;color:var(--text-3);font-weight:650}
+.area-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin-top:1.5rem}
+.area-card{display:block;padding:1.1rem 1.2rem;border:1px solid var(--border);border-radius:1.1rem;background:var(--surface);text-decoration:none;transition:transform var(--t),box-shadow var(--t),border-color var(--t)}
+.area-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:var(--primary)}
+.area-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.85rem}
+.area-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--primary-light);color:var(--primary)}
+.area-count{font:800 1.25rem 'Plus Jakarta Sans',sans-serif;color:var(--text)}
+.area-card b{display:block;font-size:.9rem}
+.area-card small{display:block;margin-top:.65rem;color:var(--text-3);font-size:.7rem}
+.area-track{height:8px;border-radius:99px;overflow:hidden;background:var(--surface-3)}
+.area-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6547E8,#12AFA5)}
+.verification-state{padding:1rem;border:1px solid var(--border);border-radius:1rem;background:var(--surface-2)}
+@media(max-width:700px){.feature-hero{align-items:flex-start;padding:1.35rem;gap:1rem}.feature-hero-icon{width:52px;height:52px;border-radius:16px}.feature-hero-icon .msymbol{font-size:27px}.feature-hero-stat{min-width:100px}.feature-hero-stat strong{font-size:1.5rem}}

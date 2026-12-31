@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta name="csrf" content="{{ csrf_token() }}"/>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}"/>
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}"/>
   <title>{% block title %}Campus Lost &amp; Found{% endblock %}</title>
   <script>
     (function(){var t=localStorage.getItem('clf_theme')||'light';
@@ -46,6 +47,10 @@
       <div class="nav-label">Main</div>
       <a href="{{ url_for('main.dashboard') }}" class="nav-link {{ 'active' if ep == 'main.dashboard' }}"><span class="msymbol">dashboard</span>Dashboard</a>
       <a href="{{ url_for('items.browse') }}" class="nav-link {{ 'active' if ep in ('items.browse','items.detail') }}"><span class="msymbol">search</span>Browse Items</a>
+      <a href="{{ url_for('community.saved') }}" class="nav-link {{ 'active' if ep == 'community.saved' }}"><span class="msymbol">bookmark</span>Saved Items</a>
+      <a href="{{ url_for('community.campus_map') }}" class="nav-link {{ 'active' if ep == 'community.campus_map' }}"><span class="msymbol">map</span>Campus Hotspots</a>
+      <a href="{{ url_for('community.rewards') }}" class="nav-link {{ 'active' if ep == 'community.rewards' }}"><span class="msymbol">military_tech</span>Rewards</a>
+      <a href="{{ url_for('community.verification') }}" class="nav-link {{ 'active' if ep == 'community.verification' }}"><span class="msymbol">verified</span>Verification</a>
       <a href="{{ url_for('items.mine') }}" class="nav-link {{ 'active' if ep == 'items.mine' }}"><span class="msymbol">inventory_2</span>My Reports</a>
       <a href="{{ url_for('claims.listing') }}" class="nav-link {{ 'active' if ep in ('claims.listing','claims.view') }}"><span class="msymbol">verified_user</span>Claims</a>
 
@@ -61,6 +66,9 @@
       <a href="{{ url_for('admin.items') }}" class="nav-link {{ 'active' if ep == 'admin.items' }}"><span class="msymbol">list_alt</span>All Reports</a>
       <a href="{{ url_for('admin.claims') }}" class="nav-link {{ 'active' if ep == 'admin.claims' }}"><span class="msymbol">fact_check</span>All Claims</a>
       <a href="{{ url_for('admin.users') }}" class="nav-link {{ 'active' if ep == 'admin.users' }}"><span class="msymbol">manage_accounts</span>Users</a>
+      <a href="{{ url_for('community.admin_moderation') }}" class="nav-link {{ 'active' if ep == 'community.admin_moderation' }}"><span class="msymbol">report</span>Moderation</a>
+      <a href="{{ url_for('community.admin_verification') }}" class="nav-link {{ 'active' if ep == 'community.admin_verification' }}"><span class="msymbol">verified_user</span>Verification queue</a>
+      <a href="{{ url_for('community.admin_audit') }}" class="nav-link {{ 'active' if ep == 'community.admin_audit' }}"><span class="msymbol">history</span>Audit log</a>
       <a href="{{ url_for('claims.verify_home') }}" class="nav-link {{ 'active' if ep == 'claims.verify_home' }}"><span class="msymbol">qr_code_scanner</span>Verify Hand-over</a>
       {% endif %}
     </nav>
@@ -101,6 +109,11 @@
 
 <script>document.addEventListener("keydown",function(e){if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){e.preventDefault();var s=document.getElementById("global-search");if(s)s.focus();}});</script>
 <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/service-worker.js').catch(() => {}));
+}
+</script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

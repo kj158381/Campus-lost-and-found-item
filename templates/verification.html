@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Student verification — Campus Lost & Found{% endblock %}
+{% block page_title %}Student verification{% endblock %}
+{% block page_sub %}<p class="page-kicker">BUILD TRUST IN YOUR CAMPUS COMMUNITY</p>{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+  <div class="card lg:col-span-2">
+    <span class="section-eyebrow">ACCOUNT TRUST</span><h2 class="card-title mt-1 mb-2">Verify your campus affiliation</h2>
+    <p class="t-3" style="font-size:.85rem">Submit your college email and department. A campus administrator will review the request manually. Do not submit passwords or sensitive identity documents.</p>
+    {% if current %}
+    <div class="verification-state mt-4">
+      <span class="badge {{ 'tint-green' if current.status == 'approved' else ('tint-red' if current.status == 'rejected' else 'tint-amber') }}">{{ current.status|capitalize }}</span>
+      <p class="t-2" style="font-size:.85rem;margin:.6rem 0 0">Request for <b>{{ current.campus_email }}</b> · submitted {{ current.created_at.strftime('%d %b %Y') }}.</p>
+      {% if current.status == 'approved' %}<p class="t-3" style="font-size:.8rem">Your campus affiliation has been approved by an administrator.</p>{% elif current.status == 'pending' %}<p class="t-3" style="font-size:.8rem">Your request is waiting for review.</p>{% else %}<p class="t-3" style="font-size:.8rem">The request was not approved. You may submit a corrected request below.</p>{% endif %}
+    </div>
+    {% endif %}
+    {% if not current or current.status == 'rejected' %}
+    <form method="post" class="space-y-3 mt-4">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}"/>
+      <div><label class="label">College email</label><input class="input" type="email" name="campus_email" value="{{ user.email }}" required maxlength="120"/></div>
+      <div><label class="label">Department</label><input class="input" name="department" value="{{ user.department }}" maxlength="80" placeholder="e.g. Computer Science"/></div>
+      <div><label class="label">Additional context <span class="t-3">(optional)</span></label><textarea class="textarea" name="note" maxlength="500" placeholder="Add any information that helps the campus admin verify your affiliation."></textarea></div>
+      <button class="btn btn-primary">Submit for review</button>
+    </form>
+    {% endif %}
+  </div>
+  <aside class="card"><div class="icon-tile tint-violet mb-3"><span class="msymbol">verified_user</span></div><h3 class="card-title">Why verify?</h3><p class="t-3" style="font-size:.82rem">Verification adds a layer of trust when students coordinate item returns. Approval is manual; this feature does not send email verification codes.</p></aside>
+</div>
+{% endblock %}

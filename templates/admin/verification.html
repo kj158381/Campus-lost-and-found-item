@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Verification queue — Campus Lost & Found{% endblock %}
+{% block page_title %}Verification queue{% endblock %}
+{% block page_sub %}<p class="page-kicker">{{ requests|length }} requests waiting for review</p>{% endblock %}
+{% block content %}
+<div class="card" style="padding:0"><div class="table-wrap"><table class="tbl"><thead><tr><th>Student</th><th>Campus email</th><th>Department</th><th>Note</th><th>Submitted</th><th>Decision</th></tr></thead><tbody>
+{% for r in requests %}<tr>
+<td><b>{{ r.user.name }}</b><div class="t-3" style="font-size:.72rem">{{ r.user.email }}</div></td>
+<td>{{ r.campus_email }}</td><td>{{ r.department or '—' }}</td><td>{{ r.note or '—' }}</td><td>{{ r.created_at.strftime('%d %b %Y') }}</td>
+<td><div class="flex gap-2"><form method="post" action="{{ url_for('community.decide_verification', request_id=r.id, decision='approved') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"/><button class="btn btn-success btn-sm">Approve</button></form><form method="post" action="{{ url_for('community.decide_verification', request_id=r.id, decision='rejected') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"/><button class="btn btn-danger btn-sm">Reject</button></form></div></td>
+</tr>{% else %}<tr><td colspan="6" class="t-3" style="text-align:center;padding:2rem">No verification requests waiting.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

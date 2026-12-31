@@ -8,8 +8,8 @@ import os
 import logging
 from datetime import datetime
 
-from flask import Flask, g, session, render_template, request, jsonify
-from sqlalchemy import event
+from flask import Flask, g, session, render_template, request, jsonify, send_from_directory
+from sqlalchemy import event, text
 from sqlalchemy.engine import Engine
 
 from config import Config, CATEGORIES, LOCATIONS, STATUS_LABELS
@@ -56,6 +56,7 @@ def create_app():
         SECRET_KEY=Config.SECRET_KEY,
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE", "1" if os.environ.get("RENDER") else "0") == "1",
         PERMANENT_SESSION_LIFETIME=Config.PERMANENT_SESSION_LIFETIME,
         MAX_CONTENT_LENGTH=Config.MAX_CONTENT_LENGTH,
         SQLALCHEMY_DATABASE_URI=database_url,
@@ -81,9 +82,9 @@ def create_app():
             seed_demo()
 
     # Register blueprints.
-    from blueprints import auth, main, items, claims, chat, admin, api
+    from blueprints import auth, main, items, claims, chat, admin, api, community
 
-    for module in (auth, main, items, claims, chat, admin, api):
+    for module in (auth, main, items, claims, chat, admin, api, community):
         app.register_blueprint(module.bp)
 
     # Request lifecycle.
@@ -196,6 +197,23 @@ def create_app():
             "An unexpected error occurred. Please try again."
         )
     )
+
+    @app.get("/healthz")
+    def healthz():
+        try:
+            db.session.execute(text("SELECT 1"))
+            return jsonify(status="ok", database="connected"), 200
+        except Exception:
+            app.logger.exception("Health check database query failed")
+            db.session.rollback()
+            return jsonify(status="degraded", database="unavailable"), 503
+
+    @app.get("/service-worker.js")
+    def service_worker():
+        response = send_from_directory(app.static_folder, "sw.js", mimetype="application/javascript")
+        response.headers["Service-Worker-Allowed"] = "/"
+        response.headers["Cache-Control"] = "no-cache"
+        return response
 
     return app
 

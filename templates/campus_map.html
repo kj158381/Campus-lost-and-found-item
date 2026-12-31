@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Campus hotspots — Campus Lost & Found{% endblock %}
+{% block page_title %}Campus hotspots{% endblock %}
+{% block page_sub %}<p class="page-kicker">DISCOVER WHERE ITEMS ARE REPORTED</p>{% endblock %}
+{% block content %}
+<div class="feature-hero">
+  <div><span class="section-eyebrow">CAMPUS ACTIVITY</span><h2>Explore item hotspots</h2><p>See which campus areas currently have open or in-progress reports. Choose an area to filter the directory.</p></div>
+  <div class="feature-hero-stat"><strong>{{ total }}</strong><span>active reports</span></div>
+</div>
+<div class="area-grid">
+{% for area in areas %}
+<a class="area-card" href="{{ url_for('items.browse', location=area.name) }}">
+  <div class="area-card-top"><span class="area-icon msymbol">location_on</span><span class="area-count">{{ area.count }}</span></div>
+  <b>{{ area.name }}</b><div class="area-track"><i style="width:{{ (area.count / maximum * 100)|round|int }}%"></i></div>
+  <small>{{ 'View reports in this area' if area.count else 'No active reports right now' }}</small>
+</a>
+{% endfor %}
+</div>
+<p class="t-3" style="font-size:.75rem;margin-top:1rem">This is a report-based campus area explorer, not a GPS map. Locations reflect the places selected by students when submitting reports.</p>
+{% endblock %}

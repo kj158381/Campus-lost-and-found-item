@@ -79,6 +79,26 @@
   <!-- Right column -->
   <div class="space-y-6">
     <div class="card">
+      <form method="post" action="{{ url_for('community.toggle_save', item_id=item.id) }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}"/>
+        <input type="hidden" name="next" value="{{ url_for('items.detail', item_id=item.id) }}"/>
+        <button class="btn {{ 'btn-primary' if is_saved else 'btn-outline' }} btn-block"><span class="msymbol sm-icon">{{ 'bookmark_added' if is_saved else 'bookmark_add' }}</span>{{ 'Saved to your list' if is_saved else 'Save this item' }}</button>
+      </form>
+      {% if not is_owner %}
+      <details class="mt-3">
+        <summary class="t-3" style="font-size:.8rem;cursor:pointer">Report an issue with this listing</summary>
+        <form method="post" action="{{ url_for('community.flag_item', item_id=item.id) }}" class="space-y-2 mt-3">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}"/>
+          <select class="select" name="reason" required>
+            <option value="">Choose a reason</option><option value="spam">Spam or misleading</option><option value="duplicate">Duplicate listing</option><option value="inappropriate">Inappropriate content</option><option value="incorrect">Incorrect information</option><option value="other">Other concern</option>
+          </select>
+          <textarea class="textarea" name="details" maxlength="500" placeholder="Optional details"></textarea>
+          <button class="btn btn-outline btn-sm">Send report</button>
+        </form>
+      </details>
+      {% endif %}
+    </div>
+    <div class="card">
       <h2 class="card-title mb-3">Posted by</h2>
       <div class="flex items-center gap-3"><div class="avatar" style="background:{{ item.owner.avatar_color }}">{{ item.owner.initials }}</div>
         <div><div class="t-1" style="font-weight:600;font-size:.9rem">{{ item.owner.name }}</div><div class="t-3" style="font-size:.75rem">{{ item.owner.department or item.owner.role|capitalize }}</div></div></div>
