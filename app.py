@@ -29,7 +29,7 @@ def _sqlite_pragmas(dbapi_conn, connection_record):
         cursor.close()
 
 
-def create_app():
+def create_app(test_config=None):
     app = Flask(__name__)
 
     # Database configuration
@@ -61,7 +61,13 @@ def create_app():
         MAX_CONTENT_LENGTH=Config.MAX_CONTENT_LENGTH,
         SQLALCHEMY_DATABASE_URI=database_url,
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
+        DEMO_MODE=Config.DEMO_MODE,
     )
+
+    # Test and staging callers can inject an isolated database and settings.
+    # This is applied before db.init_app() and never changes production defaults.
+    if test_config:
+        app.config.update(test_config)
 
     # Create required directories.
     database_directory = os.path.dirname(Config.DATABASE)
@@ -77,7 +83,7 @@ def create_app():
     with app.app_context():
         db.create_all()
 
-        if Config.DEMO_MODE:
+        if app.config.get("DEMO_MODE", False):
             from services.seed import seed_demo
             seed_demo()
 
