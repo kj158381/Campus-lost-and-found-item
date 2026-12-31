@@ -1,4 +1,5 @@
-import os, uuid, secrets
+import os, uuid, secrets, re
+from urllib.parse import urlparse
 from datetime import datetime
 from functools import wraps
 from flask import session, redirect, url_for, request, abort, g, flash, jsonify
@@ -68,17 +69,59 @@ def save_image(file_storage):
         img.thumbnail((1280, 1280))
     except Exception:
         raise ValueError("That file is not a valid image.")
+    if all(os.environ.get(k) for k in ("CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET")):
+        try:
+            import cloudinary
+            import cloudinary.uploader
+            cloudinary.config(
+                cloud_name=os.environ["CLOUDINARY_CLOUD_NAME"],
+                api_key=os.environ["CLOUDINARY_API_KEY"],
+                api_secret=os.environ["CLOUDINARY_API_SECRET"],
+                secure=True,
+            )
+            file_storage.stream.seek(0)
+            result = cloudinary.uploader.upload(
+                file_storage.stream,
+                folder="campus-lost-found/items",
+                resource_type="image",
+                transformation=[{"width": 1600, "height": 1600, "crop": "limit", "quality": "auto", "fetch_format": "auto"}],
+            )
+            return result.get("secure_url", "")
+        except Exception as exc:
+            raise ValueError("Image storage is temporarily unavailable. Please try again.") from exc
+
     name = f"{uuid.uuid4().hex}.{'jpg' if ext == 'jpeg' else ext}"
     img.save(os.path.join(Config.UPLOAD_FOLDER, name))
     return name
 
 
 def delete_image(name):
-    if name:
+    if not name:
+        return
+    if name.startswith(("https://", "http://")) and "res.cloudinary.com" in name:
         try:
-            os.remove(os.path.join(Config.UPLOAD_FOLDER, name))
-        except OSError:
+            import cloudinary
+            import cloudinary.uploader
+            cloudinary.config(
+                cloud_name=os.environ["CLOUDINARY_CLOUD_NAME"],
+                api_key=os.environ["CLOUDINARY_API_KEY"],
+                api_secret=os.environ["CLOUDINARY_API_SECRET"],
+                secure=True,
+            )
+            path = urlparse(name).path
+            marker = "/image/upload/"
+            if marker in path:
+                public_id = path.split(marker, 1)[1]
+                public_id = re.sub(r"^v\d+/", "", public_id)
+                public_id = re.sub(r"\.[a-zA-Z0-9]+$", "", public_id)
+                cloudinary.uploader.destroy(public_id, resource_type="image")
+        except Exception:
             pass
+        return
+    try:
+        os.remove(os.path.join(Config.UPLOAD_FOLDER, name))
+    except OSError:
+        pass
 
 
 def time_ago(dt):
