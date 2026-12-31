@@ -546,3 +546,20 @@ html.dark .browse-total,html.dark .workspace-count{border-color:#555071;color:#C
 .area-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6547E8,#12AFA5)}
 .verification-state{padding:1rem;border:1px solid var(--border);border-radius:1rem;background:var(--surface-2)}
 @media(max-width:700px){.feature-hero{align-items:flex-start;padding:1.35rem;gap:1rem}.feature-hero-icon{width:52px;height:52px;border-radius:16px}.feature-hero-icon .msymbol{font-size:27px}.feature-hero-stat{min-width:100px}.feature-hero-stat strong{font-size:1.5rem}}
+
+
+/* Campus assistant */
+.assistant-shell{max-width:860px;margin:0 auto;border:1px solid var(--border);border-radius:1.4rem;background:var(--surface);padding:1.5rem;box-shadow:var(--shadow-sm)}
+.assistant-heading{display:flex;align-items:center;gap:1rem;padding-bottom:1.2rem;border-bottom:1px solid var(--border)}
+.assistant-heading h2{font:800 1.35rem 'Plus Jakarta Sans',sans-serif;margin:.2rem 0}
+.assistant-heading p{font-size:.82rem;color:var(--text-3);margin:0}
+.assistant-heading .badge{margin-left:auto;white-space:nowrap}
+.assistant-mark{width:52px;height:52px;display:grid;place-items:center;flex-shrink:0;border-radius:17px;color:#6547E8;background:rgba(101,71,232,.12)}
+.assistant-mark .msymbol{font-size:28px}
+.assistant-log{height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:.8rem;padding:1.2rem 0}
+.assistant-message{max-width:82%;padding:.8rem 1rem;border-radius:1rem;font-size:.86rem;line-height:1.55;white-space:pre-wrap}
+.assistant-message.bot{align-self:flex-start;background:var(--surface-2);color:var(--text)}
+.assistant-message.user{align-self:flex-end;background:var(--primary);color:#fff;border-bottom-right-radius:.3rem}
+.assistant-form{display:flex;gap:.6rem;padding-top:1rem;border-top:1px solid var(--border)}
+.assistant-form .input{min-width:0;flex:1}
+@media(max-width:600px){.assistant-shell{padding:1rem}.assistant-heading{align-items:flex-start;flex-wrap:wrap}.assistant-heading .badge{margin-left:0}.assistant-log{height:300px}.assistant-message{max-width:94%}}

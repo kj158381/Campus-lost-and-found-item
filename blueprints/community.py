@@ -9,6 +9,8 @@ from database.models import (
 )
 from utils.helpers import login_required, admin_required, safe_next
 from services.community import audit
+from services.assistant import answer_question
+import os
 
 bp = Blueprint("community", __name__)
 
@@ -172,3 +174,23 @@ def decide_verification(request_id, decision):
 def admin_audit():
     logs = AdminAuditLog.query.order_by(AdminAuditLog.created_at.desc()).limit(200).all()
     return render_template("admin/audit.html", logs=logs)
+
+
+@bp.route("/assistant")
+@login_required
+def assistant():
+    return render_template("assistant.html", ai_enabled=bool(os.environ.get("GEMINI_API_KEY")))
+
+
+@bp.route("/api/assistant", methods=["POST"])
+@login_required
+def assistant_api():
+    payload = request.get_json(silent=True) or {}
+    question = payload.get("question", "")
+    if not isinstance(question, str):
+        return jsonify(error="Enter a text question."), 400
+    question = question.strip()
+    if len(question) < 3 or len(question) > 500:
+        return jsonify(error="Ask a question between 3 and 500 characters."), 400
+    answer, mode = answer_question(question)
+    return jsonify(answer=answer, mode=mode)

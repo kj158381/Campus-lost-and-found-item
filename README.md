@@ -41,6 +41,8 @@ The login page also has one-click **Student / Admin demo buttons**. Demo login a
 - **Dashboard**: live stats, recovery rate, your top matches, category breakdown, recent reports
 - **Admin panel**: Chart.js analytics (14-day trend, categories, hotspot locations), manage users/roles, all reports, all claims
 - **Dark mode**, fully **mobile responsive** (slide-in sidebar)
+- **Photo similarity matching** using perceptual image signatures alongside the existing text, category, location and date matcher
+- **Campus assistant** with optional Gemini API integration and a built-in help fallback
 - **Saved items** watchlist for students
 - **Campus hotspots** explorer based on reported locations
 - **Student verification requests** with manual admin review

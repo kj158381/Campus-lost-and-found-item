@@ -10,7 +10,8 @@ Scores a LOST report against a FOUND report from 0..1 using four signals:
 import re
 from difflib import SequenceMatcher
 from config import Config
-from database.models import db, Item, MatchRecord
+from database.models import db, Item, MatchRecord, ItemVisualSignature
+from services.image_matching import visual_similarity
 from services.notifications import notify
 
 STOP = {
@@ -63,9 +64,18 @@ def find_matches(item: Item, create_records=True, notify_users=True):
         Item.kind == other_kind, Item.status == "open", Item.user_id != item.user_id
     ).all()
     results = []
+    item_signature = ItemVisualSignature.query.filter_by(item_id=item.id).first()
+    candidate_ids = [candidate.id for candidate in candidates]
+    signatures = {
+        row.item_id: row.signature
+        for row in ItemVisualSignature.query.filter(ItemVisualSignature.item_id.in_(candidate_ids)).all()
+    } if candidate_ids else {}
     for other in candidates:
         lost, found = (item, other) if item.kind == "lost" else (other, item)
         s = score_pair(lost, found)
+        other_signature = signatures.get(other.id)
+        if item_signature and other_signature:
+            s = round(0.85 * s + 0.15 * visual_similarity(item_signature.signature, other_signature), 3)
         if s >= Config.MATCH_THRESHOLD:
             results.append((other, s))
             if create_records:

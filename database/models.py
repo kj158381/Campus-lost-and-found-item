@@ -182,3 +182,12 @@ class Notification(db.Model):
     link = db.Column(db.String(200), default="")
     is_read = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+class ItemVisualSignature(db.Model):
+    __tablename__ = "item_visual_signatures"
+    id = db.Column(db.Integer, primary_key=True)
+    item_id = db.Column(db.Integer, db.ForeignKey("items.id"), nullable=False, unique=True, index=True)
+    signature = db.Column(db.String(80), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    item = db.relationship("Item")

@@ -2,7 +2,8 @@ from datetime import date, datetime
 from flask import Blueprint, render_template, request, redirect, url_for, flash, g, abort
 from sqlalchemy import or_
 from config import Config, CATEGORIES, LOCATIONS
-from database.models import db, Item, Claim, SavedItem
+from database.models import db, Item, Claim, SavedItem, ItemVisualSignature
+from services.image_matching import signature_for_upload
 from services.matching import find_matches, match_label
 from utils.helpers import login_required, save_image, delete_image, safe_next
 
@@ -62,9 +63,14 @@ def new():
         except ValueError:
             errors.append("Please pick a valid date."); date_event = date.today()
         image = ""
+        visual_signature = ""
         if not errors:
             try:
-                image = save_image((request.files.get("image") if request.files.get("image") and request.files.get("image").filename else request.files.get("camera_image")))
+                upload_file = request.files.get("image")
+                if not upload_file or not upload_file.filename:
+                    upload_file = request.files.get("camera_image")
+                visual_signature = signature_for_upload(upload_file) if upload_file and upload_file.filename else ""
+                image = save_image(upload_file)
             except ValueError as e:
                 errors.append(str(e))
         if errors:
@@ -74,7 +80,11 @@ def new():
                         location=location[:80], date_event=date_event, image=image,
                         security_question=request.form.get("security_question", "").strip()[:200] if kind == "found" else "",
                         user_id=g.user.id)
-            db.session.add(item); db.session.commit()
+            db.session.add(item)
+            db.session.flush()
+            if visual_signature:
+                db.session.add(ItemVisualSignature(item_id=item.id, signature=visual_signature))
+            db.session.commit()
             matches = find_matches(item)
             if matches:
                 flash(f"Report submitted — we found {len(matches)} possible match{'es' if len(matches) != 1 else ''}!", "success")
@@ -113,13 +123,25 @@ def edit(item_id):
         if len(title) < 3:
             flash("Title is too short.", "error")
         else:
+            upload_file = request.files.get("image")
+            if not upload_file or not upload_file.filename:
+                upload_file = request.files.get("camera_image")
+            visual_signature = signature_for_upload(upload_file) if upload_file and upload_file.filename else ""
             try:
-                new_img = save_image(request.files.get("image") or request.files.get("camera_image"))
+                new_img = save_image(upload_file)
             except ValueError as e:
                 flash(str(e), "error")
                 return redirect(request.url)
             if new_img:
                 delete_image(item.image); item.image = new_img
+                signature_row = ItemVisualSignature.query.filter_by(item_id=item.id).first()
+                if visual_signature:
+                    if signature_row:
+                        signature_row.signature = visual_signature
+                    else:
+                        db.session.add(ItemVisualSignature(item_id=item.id, signature=visual_signature))
+                elif signature_row:
+                    db.session.delete(signature_row)
             item.title = title[:120]
             item.description = request.form.get("description", "").strip()[:2000]
             c = request.form.get("category", "other"); item.category = c if c in CATEGORIES else "other"

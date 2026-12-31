@@ -32,3 +32,41 @@ def test_service_worker_is_root_scoped():
     response = app.test_client().get("/service-worker.js")
     assert response.status_code == 200
     assert response.headers.get("Service-Worker-Allowed") == "/"
+
+
+def _registered_client():
+    import re
+    app = create_app()
+    app.config.update(TESTING=True)
+    client = app.test_client()
+    page = client.get("/register")
+    token = re.search(r'name="_csrf" value="([^"]+)"', page.get_data(as_text=True)).group(1)
+    client.post("/register", data={
+        "_csrf": token,
+        "name": "Test Student",
+        "email": "student-test@example.edu",
+        "department": "Computer Science",
+        "password": "test-password-123",
+    }, follow_redirects=True)
+    return client
+
+
+def test_student_community_pages_render():
+    client = _registered_client()
+    for path in ("/saved", "/campus-map", "/rewards", "/verification", "/assistant"):
+        response = client.get(path)
+        assert response.status_code == 200, path
+
+
+def test_visual_similarity_is_deterministic():
+    from services.image_matching import visual_similarity
+    signature = "ffffffffffffffff:808080"
+    assert visual_similarity(signature, signature) == 1.0
+
+
+def test_assistant_has_safe_guided_fallback(monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    from services.assistant import answer_question
+    answer, mode = answer_question("How do I submit a claim?")
+    assert mode == "guided"
+    assert "claim" in answer.lower()
