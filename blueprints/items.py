@@ -64,7 +64,7 @@ def new():
         image = ""
         if not errors:
             try:
-                image = save_image(request.files.get("image") or request.files.get("camera_image"))
+                image = save_image((request.files.get("image") if request.files.get("image") and request.files.get("image").filename else request.files.get("camera_image")))
             except ValueError as e:
                 errors.append(str(e))
         if errors:
