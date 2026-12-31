@@ -15,7 +15,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
   <div class="lg:col-span-2 space-y-6">
     <div class="detail-hero tint-{{ c[2] }}">
-      {% if item.image %}<img src="{{ url_for('static', filename='uploads/' ~ item.image) }}" alt="{{ item.title }}"/>
+      {% if item.image %}<img src="{{ item.image if item.image.startswith('http') else url_for('static', filename='uploads/' ~ item.image) }}" alt="{{ item.title }}"/>
       {% else %}<span class="msymbol fill">{{ c[0] }}</span>{% endif %}
     </div>
     <div class="card">
