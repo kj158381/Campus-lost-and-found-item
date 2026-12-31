@@ -35,10 +35,21 @@
   <div class="space-y-4">
     <div class="card">
       <label class="label">Photo <span class="t-3">(optional)</span></label>
-      <div id="dropzone" class="dropzone"><div class="dz-content">
-        {% if item and item.image %}<img src="{{ item.image if item.image.startswith('http') else url_for('static', filename='uploads/' ~ item.image) }}" alt=""/><div class="text-xs">Click to replace</div>
-        {% else %}<span class="msymbol" style="font-size:40px">add_photo_alternate</span><div style="font-size:.82rem;font-weight:600">Drop an image or click to upload</div><div class="text-xs">PNG, JPG, WEBP · max 5 MB</div>{% endif %}
-      </div><input type="file" name="image" accept="image/*" hidden/></div>
+      <div class="photo-uploader">
+      <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Choose a photo from your device">
+        <div class="dz-content">
+          {% if item and item.image %}<img src="{{ item.image if item.image.startswith('http') else url_for('static', filename='uploads/' ~ item.image) }}" alt="Current item photo"/><div class="text-xs">Current photo · choose another to replace</div>
+          {% else %}<span class="msymbol" style="font-size:42px">add_photo_alternate</span><div style="font-size:.84rem;font-weight:700">Add an item photo</div><div class="text-xs">Upload an existing picture or take one now</div>{% endif %}
+        </div>
+      </div>
+      <input id="image-upload" type="file" name="image" accept="image/jpeg,image/png,image/webp,image/*" hidden/>
+      <input id="camera-capture" type="file" name="camera_image" accept="image/*" capture="environment" hidden/>
+      <div class="photo-actions">
+        <button type="button" class="photo-action photo-action-camera" id="open-camera"><span class="msymbol">photo_camera</span><span><b>Take photo</b><small>Open your camera</small></span></button>
+        <button type="button" class="photo-action" id="open-gallery"><span class="msymbol">photo_library</span><span><b>Upload photo</b><small>Choose from device</small></span></button>
+      </div>
+      <p class="photo-hint"><span class="msymbol">lock</span> Your photo is attached securely to this report. JPG, PNG or WEBP · max 5 MB.</p>
+    </div>
     </div>
     <div class="card" style="background:var(--primary-light);border-color:transparent">
       <div class="flex gap-3"><span class="msymbol fill t-primary">auto_awesome</span>
