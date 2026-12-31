@@ -1,30 +1,17 @@
 {% extends "base.html" %}
-{% block title %}Claims — Campus Lost & Found{% endblock %}
-{% block page_title %}Claims{% endblock %}
-{% block page_sub %}<p class="t-3" style="font-size:.85rem;margin:0">Ownership claims you made and received</p>{% endblock %}
+{% block title %}Claims — Campus Lost &amp; Found{% endblock %}
+{% block page_title %}Claims center{% endblock %}
+{% block page_sub %}<p class="page-kicker">OWNERSHIP VERIFICATION &amp; HANDOVER</p>{% endblock %}
 {% block content %}
-{% set cc = {'pending':'amber','approved':'green','rejected':'red','completed':'blue'} %}
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-  <div class="card">
-    <h2 class="card-title mb-4">Claims I made</h2>
-    {% for c in mine %}
-    <a href="{{ url_for('items.detail', item_id=c.item_id) }}" class="flex items-center gap-3 p-3 card-hover mb-3" style="border:1px solid var(--border);border-radius:var(--r-lg);text-decoration:none">
-      <div class="icon-tile sm tint-{{ cc[c.status] }}"><span class="msymbol fill">verified_user</span></div>
-      <div style="flex:1;min-width:0"><div class="t-1" style="font-weight:600;font-size:.88rem">{{ c.item.title }}</div><div class="t-3" style="font-size:.74rem">{{ time_ago(c.created_at) }}</div></div>
-      <span class="badge tint-{{ cc[c.status] }}">{{ c.status|capitalize }}</span>
-      {% if c.status in ('approved','completed') %}<span class="btn btn-primary btn-sm" onclick="event.preventDefault();location.href='{{ url_for('claims.view', cid=c.id) }}'">QR pass</span>{% endif %}
-    </a>
-    {% else %}<div class="empty" style="padding:1.5rem 0"><span class="msymbol">verified_user</span><p style="margin:.3rem 0 0;font-size:.85rem">You haven't claimed any items.</p></div>{% endfor %}
-  </div>
-  <div class="card">
-    <h2 class="card-title mb-4">Claims on my found items</h2>
-    {% for c in incoming %}
-    <a href="{{ url_for('items.detail', item_id=c.item_id) }}" class="flex items-center gap-3 p-3 card-hover mb-3" style="border:1px solid var(--border);border-radius:var(--r-lg);text-decoration:none">
-      <div class="avatar" style="background:{{ c.claimant.avatar_color }}">{{ c.claimant.initials }}</div>
-      <div style="flex:1;min-width:0"><div class="t-1" style="font-weight:600;font-size:.88rem">{{ c.claimant.name }}</div><div class="t-3" style="font-size:.74rem">on {{ c.item.title }} · {{ time_ago(c.created_at) }}</div></div>
-      <span class="badge tint-{{ cc[c.status] }}">{{ c.status|capitalize }}</span>
-    </a>
-    {% else %}<div class="empty" style="padding:1.5rem 0"><span class="msymbol">inbox</span><p style="margin:.3rem 0 0;font-size:.85rem">No claims on your found items.</p></div>{% endfor %}
-  </div>
-</div>
+{% set cc={'pending':'amber','approved':'green','rejected':'red','completed':'blue'} %}
+<section class="workspace-banner claims-banner"><div><span class="section-eyebrow">TRUST &amp; RECOVERY</span><h2>Every claim tells a story.</h2><p>Review incoming ownership requests or follow the claims you've submitted.</p></div><div class="claim-summary"><div><strong>{{ mine|length }}</strong><span>Submitted</span></div><div><strong>{{ incoming|length }}</strong><span>Received</span></div></div></section>
+<div class="claims-grid">
+<section class="surface-panel claims-panel"><div class="section-heading"><div><span class="section-eyebrow">YOUR REQUESTS</span><h2>Claims I made</h2><p>Items you believe belong to you.</p></div><span class="heading-icon msymbol">outbox</span></div>
+{% for c in mine %}<article class="claim-row"><div class="claim-symbol {{ cc[c.status] }}"><span class="msymbol">verified_user</span></div><div class="claim-content"><b>{{ c.item.title }}</b><span>Submitted {{ time_ago(c.created_at) }}</span><div class="claim-actions"><a href="{{ url_for('items.detail',item_id=c.item_id) }}" class="text-link">View item</a>{% if c.status in ('approved','completed') %}<a href="{{ url_for('claims.view',cid=c.id) }}" class="text-link">Open QR pass <span class="msymbol">qr_code_2</span></a>{% endif %}</div></div><span class="status-pill {{ cc[c.status] }}">{{ c.status|capitalize }}</span></article>
+{% else %}<div class="empty-state compact-empty"><span class="msymbol">outbox</span><b>No submitted claims</b><p>When you claim a found item, its progress will appear here.</p></div>{% endfor %}
+</section>
+<section class="surface-panel claims-panel"><div class="section-heading"><div><span class="section-eyebrow">INCOMING REQUESTS</span><h2>Claims on my items</h2><p>People who may have lost something you found.</p></div><span class="heading-icon msymbol">move_to_inbox</span></div>
+{% for c in incoming %}<article class="claim-row"><div class="avatar claim-avatar" style="background:{{ c.claimant.avatar_color }}">{{ c.claimant.initials }}</div><div class="claim-content"><b>{{ c.claimant.name }}</b><span>Claim for <strong>{{ c.item.title }}</strong></span><small>{{ time_ago(c.created_at) }}</small><div class="claim-actions"><a href="{{ url_for('items.detail',item_id=c.item_id) }}" class="text-link">Review proof <span class="msymbol">arrow_forward</span></a></div></div><span class="status-pill {{ cc[c.status] }}">{{ c.status|capitalize }}</span></article>
+{% else %}<div class="empty-state compact-empty"><span class="msymbol">move_to_inbox</span><b>Nothing to review</b><p>New claims on your found reports will appear here.</p></div>{% endfor %}
+</section></div>
 {% endblock %}
