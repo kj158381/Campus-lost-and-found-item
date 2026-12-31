@@ -89,7 +89,7 @@
           <h1>{% block page_title %}{% endblock %}</h1>
           {% block page_sub %}{% endblock %}
         </div>
-        <div class="flex items-center gap-3">{% block header_actions %}{% endblock %}</div>
+        <div class="flex items-center gap-3"><form class="quick-search" method="get" action="{{ url_for('items.browse') }}" role="search"><span class="msymbol">search</span><input id="global-search" type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="Search lost or found items…" aria-label="Search items"/><kbd>/</kbd></form>{% block header_actions %}{% endblock %}</div>
       </div>
       <div class="page-body fade-up">
         {% block content %}{% endblock %}
@@ -99,6 +99,7 @@
 </div>
 {% endblock %}
 
+<script>document.addEventListener("keydown",function(e){if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){e.preventDefault();var s=document.getElementById("global-search");if(s)s.focus();}});</script>
 <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>
