@@ -1,22 +1,13 @@
 {% extends "base.html" %}
-{% block title %}Notifications — Campus Lost & Found{% endblock %}
+{% block title %}Notifications — Campus Lost &amp; Found{% endblock %}
 {% block page_title %}Notifications{% endblock %}
-{% block header_actions %}
-  {% if notes|selectattr('is_read','equalto',False)|list %}
-  <form method="post" action="{{ url_for('main.read_all') }}" style="margin:0"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"/>
-    <button class="btn btn-outline btn-sm"><span class="msymbol xs-icon">done_all</span>Mark all read</button></form>{% endif %}
-{% endblock %}
+{% block page_sub %}<p class="page-kicker">IMPORTANT UPDATES FROM YOUR CAMPUS</p>{% endblock %}
+{% block header_actions %}{% if notes|selectattr('is_read','equalto',False)|list %}<form method="post" action="{{ url_for('main.read_all') }}" style="margin:0"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"/><button class="btn btn-outline"><span class="msymbol">done_all</span>Mark all as read</button></form>{% endif %}{% endblock %}
 {% block content %}
-{% set icons = {'match':('auto_awesome','purple'),'claim':('verified_user','amber'),'message':('chat_bubble','blue'),'success':('task_alt','green'),'info':('info','slate')} %}
-<div class="card" style="padding:0;overflow:hidden;max-width:760px">
-  {% for n in notes %}
-  {% set ic = icons.get(n.kind, icons['info']) %}
-  <a href="{{ url_for('main.go', nid=n.id) }}" class="notif {{ 'unread' if not n.is_read }}">
-    <div class="icon-tile sm tint-{{ ic[1] }}"><span class="msymbol fill">{{ ic[0] }}</span></div>
-    <div style="flex:1;min-width:0"><div class="t-1" style="font-weight:600;font-size:.87rem">{{ n.title }}</div>
-      <div class="t-2" style="font-size:.8rem">{{ n.body }}</div></div>
-    <div class="t-3" style="font-size:.7rem;white-space:nowrap">{{ time_ago(n.created_at) }}</div>
-  </a>
-  {% else %}<div class="empty"><span class="msymbol">notifications_off</span><p style="margin:.4rem 0 0;font-size:.88rem">You're all caught up.</p></div>{% endfor %}
-</div>
+{% set icons={'match':('auto_awesome','violet'),'claim':('verified_user','amber'),'message':('chat_bubble','blue'),'success':('task_alt','green'),'info':('info','slate')} %}
+<section class="workspace-banner notification-banner"><div><span class="section-eyebrow">YOUR ACTIVITY FEED</span><h2>Stay in the loop.</h2><p>Updates about matches, ownership claims, messages, and successful handovers.</p></div><div class="notification-art"><span class="msymbol">notifications_active</span></div></section>
+<section class="surface-panel notification-panel"><div class="section-heading"><div><span class="section-eyebrow">LATEST UPDATES</span><h2>Recent activity</h2><p>Your latest campus lost and found updates.</p></div><span class="heading-icon msymbol">notifications</span></div>
+{% for n in notes %}{% set ic=icons.get(n.kind,icons['info']) %}<a href="{{ url_for('main.go',nid=n.id) }}" class="notification-row {{ 'notification-unread' if not n.is_read }}"><div class="notification-symbol {{ ic[1] }}"><span class="msymbol">{{ ic[0] }}</span></div><div class="notification-copy"><div class="notification-title"><b>{{ n.title }}</b>{% if not n.is_read %}<span class="new-label">NEW</span>{% endif %}</div><p>{{ n.body }}</p><time><span class="msymbol">schedule</span>{{ time_ago(n.created_at) }}</time></div><span class="msymbol notification-arrow">chevron_right</span></a>
+{% else %}<div class="empty-state browse-empty"><span class="msymbol">notifications_none</span><h3>You're all caught up</h3><p>When something needs your attention, you'll see it here.</p><a href="{{ url_for('items.browse') }}" class="btn btn-outline">Explore reports</a></div>{% endfor %}
+</section>
 {% endblock %}
