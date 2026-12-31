@@ -1,37 +1,22 @@
 {% extends "base.html" %}
 {% from "_macros.html" import item_card, pager with context %}
-{% block title %}Browse Items — Campus Lost & Found{% endblock %}
-{% block page_title %}Browse Items{% endblock %}
-{% block page_sub %}<p class="t-3" style="font-size:.85rem;margin:0">{{ pagination.total }} report{{ 's' if pagination.total != 1 }} found</p>{% endblock %}
-{% block header_actions %}<a href="{{ url_for('items.new') }}" class="btn btn-primary"><span class="msymbol sm-icon">add</span>New Report</a>{% endblock %}
-
+{% block title %}Browse Items — Campus Lost &amp; Found{% endblock %}
+{% block page_title %}Discover items{% endblock %}
+{% block page_sub %}<p class="page-kicker">THE CAMPUS LOST &amp; FOUND DIRECTORY</p>{% endblock %}
+{% block header_actions %}<a href="{{ url_for('items.new') }}" class="btn btn-primary"><span class="msymbol">add</span>Create a report</a>{% endblock %}
 {% block content %}
-<form method="get" class="card mb-6" style="padding:1rem">
-  <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-    <div class="md:col-span-4 input-icon"><span class="msymbol">search</span>
-      <input class="input" name="q" value="{{ q }}" placeholder="Search title, description, place…"/></div>
-    <select class="select md:col-span-2" name="kind">
-      <option value="">Lost &amp; Found</option>
-      <option value="lost" {{ 'selected' if kind=='lost' }}>Lost only</option>
-      <option value="found" {{ 'selected' if kind=='found' }}>Found only</option></select>
-    <select class="select md:col-span-2" name="category">
-      <option value="">All categories</option>
-      {% for k, c in CATEGORIES.items() %}<option value="{{ k }}" {{ 'selected' if cat==k }}>{{ c[1] }}</option>{% endfor %}</select>
-    <select class="select md:col-span-2" name="location">
-      <option value="">All locations</option>
-      {% for l in LOCATIONS %}<option {{ 'selected' if loc==l }}>{{ l }}</option>{% endfor %}</select>
-    <select class="select md:col-span-1" name="status">
-      {% for k, v in STATUS_LABELS.items() %}<option value="{{ k }}" {{ 'selected' if status==k }}>{{ v }}</option>{% endfor %}</select>
-    <button class="btn btn-primary md:col-span-1"><span class="msymbol sm-icon">filter_alt</span></button>
+<div class="browse-intro"><div><span class="eyebrow-pill"><span class="msymbol">travel_explore</span> COMMUNITY DISCOVERY</span><h2>Let's reunite people<br>with their belongings.</h2><p>Search the latest lost and found reports shared by your campus community.</p></div><div class="browse-total"><strong>{{ pagination.total }}</strong><span>total reports<br>in the directory</span></div></div>
+<form method="get" class="filter-panel">
+  <div class="filter-heading"><div><span class="section-eyebrow">FIND SOMETHING</span><h3>Refine your search</h3></div><a class="filter-reset" href="{{ url_for('items.browse') }}"><span class="msymbol">restart_alt</span>Reset filters</a></div>
+  <div class="filter-grid"><label class="filter-search"><span class="msymbol">search</span><input name="q" value="{{ q }}" placeholder="Try “black wallet” or “library”…"/></label>
+    <label class="filter-field"><span>Report type</span><select class="select" name="kind"><option value="">Lost &amp; found</option><option value="lost" {{ 'selected' if kind=='lost' }}>Lost items</option><option value="found" {{ 'selected' if kind=='found' }}>Found items</option></select></label>
+    <label class="filter-field"><span>Category</span><select class="select" name="category"><option value="">All categories</option>{% for k,c in CATEGORIES.items() %}<option value="{{ k }}" {{ 'selected' if cat==k }}>{{ c[1] }}</option>{% endfor %}</select></label>
+    <label class="filter-field"><span>Campus location</span><select class="select" name="location"><option value="">All locations</option>{% for l in LOCATIONS %}<option {{ 'selected' if loc==l }}>{{ l }}</option>{% endfor %}</select></label>
+    <label class="filter-field"><span>Availability</span><select class="select" name="status">{% for k,v in STATUS_LABELS.items() %}<option value="{{ k }}" {{ 'selected' if status==k }}>{{ v }}</option>{% endfor %}</select></label>
+    <button class="btn btn-primary filter-submit"><span class="msymbol">tune</span>Apply filters</button>
   </div>
 </form>
-
-{% if pagination.items %}
-<div class="item-grid">{% for it in pagination.items %}{{ item_card(it) }}{% endfor %}</div>
-{{ pager(pagination, 'items.browse', q=q, kind=kind, category=cat, location=loc, status=status) }}
-{% else %}
-<div class="card empty"><span class="msymbol">search_off</span><h3 class="font-display t-1" style="margin:.5rem 0 .2rem">No reports match your filters</h3>
-  <p style="margin:0 0 1rem;font-size:.88rem">Try clearing a filter, or report the item yourself.</p>
-  <a href="{{ url_for('items.new') }}" class="btn btn-primary">Report an item</a></div>
-{% endif %}
+<div class="results-heading"><div><span class="section-eyebrow">YOUR RESULTS</span><h3>{{ pagination.total }} item{{ 's' if pagination.total != 1 }} found</h3></div><span class="results-caption"><span class="status-pulse"></span> Latest reports first</span></div>
+{% if pagination.items %}<div class="item-grid">{% for it in pagination.items %}{{ item_card(it) }}{% endfor %}</div>{{ pager(pagination,'items.browse',q=q,kind=kind,category=cat,location=loc,status=status) }}
+{% else %}<div class="empty-state browse-empty"><span class="msymbol">search_off</span><h3>No items found</h3><p>Try adjusting your filters or search with a different keyword.</p><a href="{{ url_for('items.browse') }}" class="btn btn-outline">Clear all filters</a></div>{% endif %}
 {% endblock %}
