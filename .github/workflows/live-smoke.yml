@@ -1,0 +1,38 @@
+name: Live website browser smoke tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 2 * * *"
+
+jobs:
+  live-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BASE_URL: https://campus-lost-and-found-item-k16k.onrender.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Wait for live app and database
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent "$BASE_URL/healthz" | grep -q '"status":"ok"'; then
+              echo "Live app and database are healthy."
+              exit 0
+            fi
+            echo "Waiting for deployment/database ($attempt/30)..."
+            sleep 15
+          done
+          echo "Live health check did not become healthy."
+          exit 1
+      - name: Run read-only browser checks
+        run: node tests/live-smoke.mjs
