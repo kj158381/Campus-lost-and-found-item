@@ -1,13 +1,11 @@
 {% extends "base.html" %}
 {% from "_macros.html" import item_card with context %}
-{% block title %}My Reports — Campus Lost & Found{% endblock %}
-{% block page_title %}My Reports{% endblock %}
-{% block page_sub %}<p class="t-3" style="font-size:.85rem;margin:0">Everything you've reported lost or found</p>{% endblock %}
-{% block header_actions %}
-  <a href="{{ url_for('items.new', kind='found') }}" class="btn btn-outline">Report found</a>
-  <a href="{{ url_for('items.new', kind='lost') }}" class="btn btn-primary">Report lost</a>{% endblock %}
+{% block title %}My Reports — Campus Lost &amp; Found{% endblock %}
+{% block page_title %}My reports{% endblock %}
+{% block page_sub %}<p class="page-kicker">YOUR PERSONAL REPORT CENTER</p>{% endblock %}
+{% block header_actions %}<a href="{{ url_for('items.new',kind='found') }}" class="btn btn-outline"><span class="msymbol">add_task</span>Found item</a><a href="{{ url_for('items.new',kind='lost') }}" class="btn btn-primary"><span class="msymbol">add</span>Lost item</a>{% endblock %}
 {% block content %}
-{% if items %}<div class="item-grid">{% for it in items %}{{ item_card(it) }}{% endfor %}</div>
-{% else %}<div class="card empty"><span class="msymbol">inventory_2</span><h3 class="font-display t-1" style="margin:.5rem 0 .2rem">No reports yet</h3>
-  <p style="font-size:.88rem">When you report something it will show up here with its matches.</p></div>{% endif %}
+<section class="workspace-banner"><div><span class="section-eyebrow">YOUR ACTIVITY</span><h2>Keep track of every report.</h2><p>Manage your lost and found posts, check for matches, and follow each item's journey.</p></div><div class="workspace-count"><strong>{{ items|length }}</strong><span>total reports</span></div></section>
+<div class="results-heading"><div><span class="section-eyebrow">REPORT HISTORY</span><h3>All your reports</h3></div><span class="results-caption"><span class="msymbol">history</span> Sorted by newest</span></div>
+{% if items %}<div class="item-grid">{% for it in items %}{{ item_card(it) }}{% endfor %}</div>{% else %}<div class="empty-state browse-empty"><span class="msymbol">inventory_2</span><h3>Your report space is ready</h3><p>When you report a lost or found item, it will appear here with its status and possible matches.</p><div class="empty-actions"><a href="{{ url_for('items.new',kind='lost') }}" class="btn btn-primary">Report lost item</a><a href="{{ url_for('items.new',kind='found') }}" class="btn btn-outline">Report found item</a></div></div>{% endif %}
 {% endblock %}
