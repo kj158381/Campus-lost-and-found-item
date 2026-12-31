@@ -36,7 +36,7 @@
     <div class="card">
       <label class="label">Photo <span class="t-3">(optional)</span></label>
       <div id="dropzone" class="dropzone"><div class="dz-content">
-        {% if item and item.image %}<img src="{{ url_for('static', filename='uploads/' ~ item.image) }}" alt=""/><div class="text-xs">Click to replace</div>
+        {% if item and item.image %}<img src="{{ item.image if item.image.startswith('http') else url_for('static', filename='uploads/' ~ item.image) }}" alt=""/><div class="text-xs">Click to replace</div>
         {% else %}<span class="msymbol" style="font-size:40px">add_photo_alternate</span><div style="font-size:.82rem;font-weight:600">Drop an image or click to upload</div><div class="text-xs">PNG, JPG, WEBP · max 5 MB</div>{% endif %}
       </div><input type="file" name="image" accept="image/*" hidden/></div>
     </div>
