@@ -43,20 +43,38 @@ function setBadge(id, n) {
 /* Image dropzone with preview */
 function initDropzone() {
   const dz = document.getElementById('dropzone'); if (!dz) return;
-  const input = dz.querySelector('input[type=file]');
-  const render = (file) => {
+  const upload = document.getElementById('image-upload');
+  const camera = document.getElementById('camera-capture');
+  const cameraBtn = document.getElementById('open-camera');
+  const galleryBtn = document.getElementById('open-gallery');
+  const render = (file, source) => {
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) { alert('Image must be under 5 MB.'); input.value = ''; return; }
-    const url = URL.createObjectURL(file);
-    dz.querySelector('.dz-content').innerHTML =
-      `<img src="${url}" alt="preview"><div class="text-xs">${file.name} — click to change</div>`;
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Image must be under 5 MB. Please choose a smaller photo.');
+      source.value = ''; return;
+    }
+    const previewUrl = URL.createObjectURL(file);
+    const content = dz.querySelector('.dz-content');
+    content.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = previewUrl; img.alt = 'Selected item photo preview';
+    const caption = document.createElement('div');
+    caption.className = 'text-xs'; caption.textContent = file.name + ' · ready to attach';
+    content.append(img, caption);
+    dz.classList.add('has-photo');
   };
-  dz.addEventListener('click', () => input.click());
-  input.addEventListener('click', e => e.stopPropagation());
-  input.addEventListener('change', () => render(input.files[0]));
+  dz.addEventListener('click', () => upload.click());
+  dz.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); upload.click(); } });
+  cameraBtn?.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); camera.click(); });
+  galleryBtn?.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); upload.click(); });
+  [upload, camera].forEach(input => input?.addEventListener('change', () => render(input.files[0], input)));
   ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
   ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
-  dz.addEventListener('drop', e => { if (e.dataTransfer.files[0]) { input.files = e.dataTransfer.files; render(input.files[0]); } });
+  dz.addEventListener('drop', e => {
+    const file = e.dataTransfer.files[0]; if (!file) return;
+    try { upload.files = e.dataTransfer.files; render(file, upload); }
+    catch (_) { alert('Please use Upload photo to select this image.'); }
+  });
 }
 
 /* Confirm-on-submit helper: <form data-confirm="Are you sure?"> */
