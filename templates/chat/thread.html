@@ -11,7 +11,7 @@
       {% for m in msgs %}
         {% set d = m.created_at.strftime('%d %b') %}
         {% if d != ns.day %}<div class="day-sep">{{ d }}</div>{% set ns.day = d %}{% endif %}
-        <div class="bubble {{ 'mine' if m.sender_id == user.id else 'theirs' }}">{{ m.body }}<small>{{ m.created_at.strftime('%H:%M') }}</small></div>
+        <div class="bubble {{ 'mine' if m.sender_id == user.id else 'theirs' }}" data-message-id="{{ m.id }}">{{ m.body }}<small>{{ m.created_at.strftime('%H:%M') }}{% if m.sender_id == user.id %} <span class="receipt">{{ 'Seen' if m.is_read else 'Sent' }}</span>{% endif %}</small></div>
       {% endfor %}
       {% if not msgs %}<div id="chat-empty" class="empty" style="margin:auto"><span class="msymbol">waving_hand</span><p style="margin:.3rem 0 0;font-size:.85rem">Say hello and describe the item to confirm details.</p></div>{% endif %}
     </div>

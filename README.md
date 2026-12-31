@@ -36,7 +36,7 @@ The login page also has one-click **Student / Admin demo buttons**. Demo login a
   keyword overlap (40%), category (25%), location (20%) and date proximity (15%). Both owners are notified
 - **Claim verification**: found items carry a *verification question*; claimants submit proof, the finder approves/rejects
 - **QR hand-over pass**: approved claims get a unique QR code; the security desk scans it (camera or paste code) and confirms hand-over → item becomes *Returned*
-- **Private AJAX chat** per item (auto-polling, no page reloads) + in-app **notifications** with live unread badges
+- **Private AJAX chat** per item with auto-polling, read receipts and in-app notifications with live unread badges
 - **Browse & filter**: search text, lost/found, category, location, status, pagination
 - **Dashboard**: live stats, recovery rate, your top matches, category breakdown, recent reports
 - **Admin panel**: Chart.js analytics (14-day trend, categories, hotspot locations), manage users/roles, all reports, all claims

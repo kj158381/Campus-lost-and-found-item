@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, jsonify, g, abort
-from sqlalchemy import or_, and_
+from sqlalchemy import or_, and_, func
 from database.models import db, Item, User, Message
 from services.notifications import notify
 from utils.helpers import login_required, time_ago
@@ -25,7 +25,8 @@ def _thread_filter(item_id, other_id):
 
 def _serialize(m):
     return {"id": m.id, "body": m.body, "mine": m.sender_id == g.user.id,
-            "time": m.created_at.strftime("%H:%M"), "day": m.created_at.strftime("%d %b")}
+            "read": m.is_read, "time": m.created_at.strftime("%H:%M"),
+            "day": m.created_at.strftime("%d %b")}
 
 
 @bp.route("/chat")
@@ -78,4 +79,9 @@ def api_messages(item_id, other_id):
         if m.recipient_id == g.user.id and not m.is_read:
             m.is_read = True
     db.session.commit()
-    return jsonify(messages=[_serialize(m) for m in msgs])
+    read_through = (db.session.query(func.max(Message.id))
+                    .filter(Message.item_id == item_id,
+                            Message.sender_id == g.user.id,
+                            Message.recipient_id == other.id,
+                            Message.is_read.is_(True)).scalar() or 0)
+    return jsonify(messages=[_serialize(m) for m in msgs], read_through=read_through)

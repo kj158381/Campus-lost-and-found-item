@@ -10,14 +10,32 @@
   let lastDay = root.dataset.lastday || '';
 
   const scrollDown = () => { log.scrollTop = log.scrollHeight; };
+  function updateReadReceipts(readThrough) {
+    if (!readThrough) return;
+    log.querySelectorAll('.bubble.mine[data-message-id]').forEach(bubble => {
+      if (parseInt(bubble.dataset.messageId || '0', 10) <= readThrough) {
+        const receipt = bubble.querySelector('.receipt');
+        if (receipt) receipt.textContent = 'Seen';
+      }
+    });
+  }
   function add(m) {
     if (m.day !== lastDay) {
       const s = document.createElement('div'); s.className = 'day-sep'; s.textContent = m.day; log.appendChild(s); lastDay = m.day;
     }
     const b = document.createElement('div');
     b.className = 'bubble ' + (m.mine ? 'mine' : 'theirs');
+    b.dataset.messageId = m.id;
     b.textContent = m.body;
-    const t = document.createElement('small'); t.textContent = m.time; b.appendChild(t);
+    const t = document.createElement('small');
+    t.textContent = m.time;
+    if (m.mine) {
+      const receipt = document.createElement('span');
+      receipt.className = 'receipt';
+      receipt.textContent = m.read ? 'Seen' : 'Sent';
+      t.append(' ', receipt);
+    }
+    b.appendChild(t);
     log.appendChild(b); lastId = Math.max(lastId, m.id);
     const empty = document.getElementById('chat-empty'); if (empty) empty.remove();
   }
@@ -25,6 +43,7 @@
     try {
       const d = await api(`${base}?after=${lastId}`, { headers: {} });
       if (d.messages.length) { d.messages.forEach(add); scrollDown(); }
+      updateReadReceipts(d.read_through);
     } catch (e) {}
   }
   form.addEventListener('submit', async (e) => {
