@@ -390,3 +390,68 @@ html.dark .browse-total,html.dark .workspace-count{background:#ffffff0b;border-c
 .photo-action b,.photo-action small{display:block}.photo-action b{font-size:.72rem;font-weight:750}.photo-action small{font-size:.6rem;color:var(--text-3);margin-top:2px}
 .photo-hint{display:flex;align-items:flex-start;gap:5px;margin:0;color:var(--text-3);font-size:.63rem;line-height:1.5}.photo-hint .msymbol{font-size:14px;flex-shrink:0}
 @media(max-width:640px){.photo-actions{gap:.45rem}.photo-action{padding:.65rem .45rem;gap:.45rem}.photo-action>.msymbol{width:32px;height:32px}.photo-action b{font-size:.68rem}}
+
+
+/* India Tricolour identity — refined saffron, white, green + Chakra navy */
+:root{
+ --primary:#B94F12;--primary-dark:#963D0B;--primary-light:rgba(255,103,31,.10);--primary-mid:rgba(255,103,31,.17);
+ --accent:#046A38;--bg:#F8F9F7;--surface:#FFFFFF;--surface-2:#F2F5F1;--surface-3:#E7ECE7;
+ --border:#E1E8E1;--border-strong:#C8D5C9;--text:#17231D;--text-2:#526157;--text-3:#7E8B82;--text-4:#A6B1A9;
+ --blue:#163B8C;--blue-l:rgba(22,59,140,.09);--green:#087A3E;--green-l:rgba(4,106,56,.10);
+ --teal:#087A3E;--teal-l:rgba(4,106,56,.10);--shadow-primary:0 7px 18px rgba(185,79,18,.18)
+}
+html.dark{
+ --primary:#FF955F;--primary-dark:#FFB083;--primary-light:rgba(255,149,95,.13);--primary-mid:rgba(255,149,95,.2);
+ --accent:#55C58A;--bg:#101914;--surface:#17231C;--surface-2:#1D2B22;--surface-3:#29392E;
+ --border:rgba(190,220,198,.12);--border-strong:rgba(190,220,198,.22);--text:#F1F7F2;--text-2:#B7C8BA;--text-3:#8FA394;--text-4:#657B6A;
+ --blue:#91AFFF;--blue-l:rgba(145,175,255,.13);--green:#69D99B;--green-l:rgba(105,217,155,.13);
+ --teal:#69D99B;--teal-l:rgba(105,217,155,.13);--shadow-primary:0 7px 18px rgba(255,149,95,.16)
+}
+.logo-mark{background:linear-gradient(145deg,#FF671F 0%,#F5F5F0 48%,#046A38 100%);color:#163B8C;box-shadow:0 5px 15px rgba(4,106,56,.16)}
+.sidebar-logo{position:relative}
+.sidebar-logo:after{content:"";position:absolute;left:1.25rem;right:1.25rem;bottom:0;height:3px;border-radius:4px;background:linear-gradient(90deg,#FF671F 0 33.33%,#fff 33.33% 66.66%,#046A38 66.66%)}
+.nav-link.active{background:linear-gradient(90deg,rgba(255,103,31,.12),rgba(4,106,56,.07));color:var(--primary);box-shadow:inset 3px 0 #FF671F}
+.btn-primary{background:linear-gradient(110deg,#D85B16,#B94F12);color:#fff;box-shadow:0 6px 15px rgba(185,79,18,.2)}
+.btn-primary:hover{background:linear-gradient(110deg,#B94F12,#963D0B)}
+.btn-accent,.btn-success{background:#046A38;color:#fff}
+.btn-outline:hover,.chip:hover,.dropzone:hover{border-color:#046A38;color:#046A38}
+.chip.active{background:#046A38;border-color:#046A38;color:#fff}
+.input:focus,.select:focus,.textarea:focus{border-color:#B94F12;box-shadow:0 0 0 3px rgba(255,103,31,.13)}
+.welcome-panel,.browse-intro,.workspace-banner{
+ background:linear-gradient(112deg,#FFF1E7 0%,#FFFFFF 48%,#EAF5ED 100%);
+ border:1px solid #E5E9E2;color:#183324
+}
+html.dark .welcome-panel,html.dark .browse-intro,html.dark .workspace-banner{
+ background:linear-gradient(112deg,#39271D 0%,#202A23 48%,#173426 100%);border-color:#405747;color:#F1F7F2
+}
+.eyebrow-pill{background:#FFF;color:#A74712;border:1px solid #F4D8C6}
+html.dark .eyebrow-pill{background:#ffffff12;color:#FFC09B;border-color:#80543C}
+.welcome-copy p,.browse-intro p,.workspace-banner p{color:#58685D}
+.status-pulse{background:#087A3E;box-shadow:0 0 0 4px rgba(4,106,56,.13)}
+.art-glass{background:linear-gradient(145deg,#fff,#E3F1E7);color:#046A38}
+.float-icon{color:#046A38}
+.metric-icon.mint{background:rgba(4,106,56,.10);color:#046A38}
+.metric-icon.blue{background:rgba(22,59,140,.09);color:#163B8C}
+.metric-icon.rose{background:rgba(255,103,31,.12);color:#B94F12}
+.category-track i{background:linear-gradient(90deg,#FF9A5F 0%,#E8E8DC 50%,#16864E 100%)}
+.heading-icon{color:#163B8C}
+.review-banner{background:linear-gradient(100deg,rgba(255,103,31,.09),rgba(4,106,56,.07));border-color:rgba(4,106,56,.18)}
+.review-icon{color:#B94F12}
+.text-link,.match-row:hover .match-copy b{color:#046A38}
+.browse-total,.workspace-count{border-color:#D7E5D9;color:#046A38}
+html.dark .browse-total,html.dark .workspace-count{border-color:#476451;color:#8ED6A9}
+.claim-symbol.green,.notification-symbol.green{background:var(--green-l);color:#087A3E}
+.status-pill.green{background:var(--green-l);color:#087A3E}
+.conversation-topic{color:#046A38}
+.unread-count{background:#046A38}
+.photo-uploader .dropzone:hover,.photo-uploader .dropzone:focus-visible,.photo-uploader .dropzone.drag{border-color:#046A38;background:rgba(4,106,56,.06)}
+.photo-uploader .dz-content>.msymbol{color:#046A38;background:rgba(4,106,56,.09)}
+.photo-action-camera>.msymbol{background:#046A38;color:#fff}
+.photo-action:hover{border-color:#046A38;background:rgba(4,106,56,.06)}
+.auth-hero{background:linear-gradient(135deg,#B94F12 0%,#F7F4EB 48%,#046A38 100%);color:#183324}
+.auth-hero:after{background:rgba(255,255,255,.22)}
+.pass-card{background:linear-gradient(115deg,#B94F12 0%,#F7F4EB 50%,#046A38 100%);color:#173324}
+.flash.success{border-color:#087A3E;color:#087A3E}
+.pulse-dot{background:#087A3E}
+:focus-visible{outline:2px solid #163B8C;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
