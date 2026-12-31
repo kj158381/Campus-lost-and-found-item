@@ -64,7 +64,7 @@ def new():
         image = ""
         if not errors:
             try:
-                image = save_image(request.files.get("image"))
+                image = save_image(request.files.get("image") or request.files.get("camera_image"))
             except ValueError as e:
                 errors.append(str(e))
         if errors:
@@ -113,7 +113,7 @@ def edit(item_id):
             flash("Title is too short.", "error")
         else:
             try:
-                new_img = save_image(request.files.get("image"))
+                new_img = save_image(request.files.get("image") or request.files.get("camera_image"))
             except ValueError as e:
                 flash(str(e), "error")
                 return redirect(request.url)
